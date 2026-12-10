@@ -30,8 +30,11 @@ Configure an MCP client using mcp-config.example.json; replace the example path 
 - OpenAI, Gemini, Tavily: provider API keys.
 - Discord: webhook URL is a secret; pass only the intended channel webhook.
 
-## Safety
-Issue creation and messaging tools write to external services. Review tool arguments before use. The server does not print tokens. Never commit .env, webhook URLs, private keys, or customer data.
+## Safety and write approval
+
+External write tools (GitHub issue creation, Slack/Discord messaging, Jira issue creation and Linear issue creation) are disabled by default. To enable them, the local operator must set `ALLOW_EXTERNAL_WRITES=true` in the MCP server process environment. Every write call must also include an `approval` object with `confirmed: true` and a human-readable `reason` of at least 8 characters. The server removes this approval metadata before calling the service API. This is a two-part local policy gate, not a cryptographic identity or remote authorization system; only enable it in a trusted local MCP session.
+
+Read-only tools remain available without the write opt-in. Tool metadata advertises read-only versus write-capable behavior to MCP clients. Review tool arguments before use. The server does not print tokens. Never commit `.env`, webhook URLs, private keys, or customer data.
 
 ## Advanced platform features
 
