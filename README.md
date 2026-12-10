@@ -23,7 +23,7 @@ No third-party Python packages are required. Configure your MCP client with mcp-
 Run: python -m unittest discover -s tests -v
 
 ## Security
-Never commit tokens, webhook URLs, private keys, .env, or customer data. Use least-privilege credentials. Write tools perform external actions. Read SECURITY.md.
+Never commit tokens, webhook URLs, private keys, .env, or customer data. Use least-privilege credentials. Write-capable tools are disabled by default and require both the local `ALLOW_EXTERNAL_WRITES=true` opt-in and per-call approval metadata. Read [SECURITY.md](SECURITY.md) and [docs/CONNECTORS.md](docs/CONNECTORS.md).
 
 ## Contributing
 See CONTRIBUTING.md. Mark connector status as planned, experimental, stable, or deprecated.
