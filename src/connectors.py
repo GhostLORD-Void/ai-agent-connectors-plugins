@@ -63,7 +63,35 @@ schema("openai_chat","Generate a response with OpenAI Chat Completions.",{"promp
 schema("gemini_generate","Generate content with Google Gemini.",{"prompt":S,"model":S},("prompt",)),
 schema("tavily_search","Search the web using Tavily.",{"query":S,"max_results":I},("query",))]
 DISPATCH={f.__name__:f for f in [github_list_repos,github_create_issue,gitlab_list_projects,slack_send_message,discord_send_webhook,notion_search,jira_create_issue,linear_create_issue,openai_chat,gemini_generate,tavily_search]}
+WRITE_TOOLS={"github_create_issue","slack_send_message","discord_send_webhook","jira_create_issue","linear_create_issue"}
+for tool in TOOLS:
+    is_write=tool["name"] in WRITE_TOOLS
+    tool["annotations"]={
+        "readOnlyHint": not is_write,
+        "destructiveHint": False,
+        "idempotentHint": False if is_write else True,
+        "openWorldHint": True
+    }
+    if is_write:
+        tool["description"] += " Requires ALLOW_EXTERNAL_WRITES=true and per-call approval."
+        tool["inputSchema"]["properties"]["approval"]={
+            "type":"object",
+            "properties":{
+                "confirmed":{"type":"boolean","const":True},
+                "reason":{"type":"string","minLength":8,"maxLength":300}
+            },
+            "required":["confirmed","reason"],
+            "additionalProperties":False
+        }
+        tool["inputSchema"]["required"].append("approval")
 def call_tool(name,args):
     if name not in DISPATCH: raise ConnectorError("Unknown tool: "+str(name))
     if not isinstance(args,dict): raise ConnectorError("Tool arguments must be an object")
-    return DISPATCH[name](**args)
+    call_args=dict(args)
+    if name in WRITE_TOOLS:
+        approval=call_args.pop("approval",None)
+        if os.environ.get("ALLOW_EXTERNAL_WRITES","").lower()!="true":
+            raise ConnectorError("External writes are disabled; set ALLOW_EXTERNAL_WRITES=true only after reviewing the security policy")
+        if not isinstance(approval,dict) or approval.get("confirmed") is not True or not isinstance(approval.get("reason"),str) or len(approval["reason"].strip())<8:
+            raise ConnectorError("Explicit per-call approval with a reason of at least 8 characters is required")
+    return DISPATCH[name](**call_args)
