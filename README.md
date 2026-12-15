@@ -39,3 +39,10 @@ MIT.
 - Optional LangChain / CrewAI adapters: src/adapters/ (install requirements-optional.txt).
 - Docker image: docker build -t ai-agent-connectors-plugins .
 - CI: GitHub Actions workflow in .github/workflows/ci.yml.
+
+
+## Reusable Agent Skills
+
+This repository also includes a curated set of web-product quality skills under [`skills/`](./skills/README.md): accessibility, security, brand consistency, documentation, PageSpeed, safe migrations, database performance, design review, email templates, code quality, frontend review, speed optimization, privacy, professional design, and SEO.
+
+Each skill is independently reusable and follows the `SKILL.md` folder convention.
