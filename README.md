@@ -1,6 +1,10 @@
 # AI Agent Connectors & Plugins
 
-Open community hub for reusable AI-agent connectors, tools, plugins, and MCP servers.
+Connect an AI assistant to GitHub, Notion, Slack and seven more services through one Python MCP server.
+
+**[Generate your MCP config](https://ghostlord-void.github.io/GhostLORD-Void/assets/mcp/)** · [Setup guide](docs/CONNECTORS.md) · [Suggest an integration](https://github.com/GhostLORD-Void/ai-agent-connectors-plugins/issues)
+
+The free browser tool generates a stdio configuration and previews all 11 JSON-RPC requests. No sign-in or API keys required for the preview.
 
 ## Working starter integrations
 
@@ -9,8 +13,21 @@ Open community hub for reusable AI-agent connectors, tools, plugins, and MCP ser
 **Status:** API clients, MCP stdio server, and local mocked tests are included. Live API calls require your credentials and have not yet been verified against your accounts.
 
 ## Quick start
-Run: python src/mcp_server.py
-No third-party Python packages are required. Configure your MCP client with mcp-config.example.json. See docs/CONNECTORS.md for setup and permissions.
+
+Clone the repository and run the mocked tests locally.
+
+```sh
+git clone https://github.com/GhostLORD-Void/ai-agent-connectors-plugins.git
+cd ai-agent-connectors-plugins
+python -m unittest discover -s tests -v
+```
+
+1. Open the [config generator](https://ghostlord-void.github.io/GhostLORD-Void/assets/mcp/) and enter the absolute path to the cloned folder.
+2. Add the generated entry to your MCP client's `mcpServers` configuration. The client launches `python src/mcp_server.py` over stdio.
+3. Configure the credentials for your chosen service in the client environment. See [connector permissions](docs/CONNECTORS.md).
+4. Restart your client and inspect its tool list. For a first read, try listing your GitHub repositories with `github_list_repos`.
+
+The base server needs no third-party Python packages. External writes are off by default.
 
 ## Layout
 - src/connectors.py — API clients and tool registry.
